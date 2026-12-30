@@ -45,8 +45,60 @@
 # else:
 #     print("Invalid task number.")
 
+import json
 
-task = []
+def save_tasks(task):
+    with open("tasks.json", "w") as file:
+        json.dump(task, file,)
+
+def load_tasks():
+    try:
+        with open("tasks.json", "r") as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return []
+
+task = load_tasks()
+
+def add_task(task):
+    T = input("Task likho: ").strip()
+    if T == "":
+        print("Task cannot be empty.")
+    else:
+        task.append({"title": T, "done": False})
+        print(f"Task '{T}' added to the list.")
+
+def view_tasks(task):
+    if task:
+        for i in range(len(task)):
+            if task[i]["done"]:
+                status = "[x]"
+            else:
+                status = "[ ]"
+            print(f"{i+1}. {status} {task[i]['title']}")
+    else:
+        print("No tasks to display.")
+
+def complete_task(task):
+    if not task:
+        print("No tasks to complete.")
+        return
+
+    try:
+        completed_task = int(input("Kaun sa task complete ho gaya? Number likho: "))
+        if completed_task >= 1 and completed_task <= len(task):
+            index = completed_task - 1
+
+            if task[index]["done"]:
+                print(f"Task '{task[index]['title']}' already completed hai.")
+            else:
+                task[index]["done"] = True
+                print(f"Task '{task[index]['title']}' completed.")
+        else:
+            print("Invalid task number, please enter a number between 1 and", len(task))
+            
+    except ValueError:
+        print("Invalid input. Please enter a valid number.")
 
 while True:
     print("1. Task add karo")
@@ -57,42 +109,15 @@ while True:
     choice = input("Choice likho: ").strip()
 
     if choice == "1":
-        T= input("Task likho: ").strip()
-
-        if T=="":
-            print("Task cannot be empty.")
-        else:
-            task.append({"title": T, "done": False})
-            print(f"Task '{T}' added to the list.")
+        add_task(task)
+        save_tasks(task)
 
     elif choice == "2":
-        if task:
-            for i in range(len(task)):
-                if task[i]["done"]:
-                    status = "[x]"
-                else:
-                    status = "[ ]"
-                print(f"{i+1}. {status} {task[i]['title']}")
-        else:
-            print("No tasks to display.")
+        view_tasks(task)
+        
     elif choice == "3":
-        if not task:
-            print("No tasks to complete.")
-            
-        else:
-            try:
-                completed_task = int(input("Kaun sa task complete ho gaya? Number likho: "))
-                if completed_task >= 1 and completed_task <= len(task):
-                    index = completed_task - 1
-
-                    if task[index]["done"]:
-                        print(f"Task '{task[index]['title']}' already completed hai.")
-                    else:
-                        task[index]["done"] = True
-                        print(f"Task '{task[index]['title']}' completed.")
-                
-            except ValueError:
-                print("Invalid input. Please enter a valid number.")
+        complete_task(task)
+        save_tasks(task)
 
     elif choice == "4":
         print("Bye")
@@ -100,3 +125,5 @@ while True:
 
     else:
         print("Invalid choice")
+
+
