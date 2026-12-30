@@ -54,24 +54,45 @@ while True:
     print("3. Task complete karo")
     print("4. Exit")
 
-    choice = input("Choice likho: ")
+    choice = input("Choice likho: ").strip()
 
     if choice == "1":
-        T = input("Task likho: ")
-        task.append(T)
+        T= input("Task likho: ").strip()
+
+        if T=="":
+            print("Task cannot be empty.")
+        else:
+            task.append({"title": T, "done": False})
+            print(f"Task '{T}' added to the list.")
 
     elif choice == "2":
-        for i in range(len(task)):
-            print(f"{i+1}. {task[i]}")
-
-    elif choice == "3":
-        completed_task = int(input("Kaun sa task complete ho gaya? Number likho: "))
-        if completed_task >= 1 and completed_task <= len(task):
-            index = completed_task - 1
-            removed_task = task.pop(index)
-            print(f"Task '{removed_task}' completed and removed from the list.")
+        if task:
+            for i in range(len(task)):
+                if task[i]["done"]:
+                    status = "[x]"
+                else:
+                    status = "[ ]"
+                print(f"{i+1}. {status} {task[i]['title']}")
         else:
-            print("Invalid task number.")
+            print("No tasks to display.")
+    elif choice == "3":
+        if not task:
+            print("No tasks to complete.")
+            
+        else:
+            try:
+                completed_task = int(input("Kaun sa task complete ho gaya? Number likho: "))
+                if completed_task >= 1 and completed_task <= len(task):
+                    index = completed_task - 1
+
+                    if task[index]["done"]:
+                        print(f"Task '{task[index]['title']}' already completed hai.")
+                    else:
+                        task[index]["done"] = True
+                        print(f"Task '{task[index]['title']}' completed.")
+                
+            except ValueError:
+                print("Invalid input. Please enter a valid number.")
 
     elif choice == "4":
         print("Bye")
