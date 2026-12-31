@@ -34,9 +34,13 @@ def add_task(task):
     if title == "":
         print("Task cannot be empty.")
     else:
-        task.append({"title": title, "done": False})
+        priority= input("What is the priority of this task? (high/medium/low): ").strip().lower()
+        if priority not in ["high", "medium", "low"]:
+            print("Invalid priority. Please choose from high, medium, or low.")
+            priority = "medium"  # Default priority if invalid input
+        task.append({"title": title, "done": False, "priority": priority})
         print(f"Task '{title}' added to the list.")
-
+   
 def view_tasks(task):
     if task:
         for number, single_task in enumerate(task, start=1):
@@ -44,7 +48,8 @@ def view_tasks(task):
                 status = "[x]"
             else:
                 status = "[ ]"
-            print(f"{number}. {status} {single_task['title']}")
+            priority = single_task.get("priority", "medium")  # Default to medium if not specified
+            print(f"{number}. {status} {single_task['title']} ({priority})")
     else:
         print("No tasks to display.")
 
@@ -84,12 +89,13 @@ def search_task(task):
             print("Search term cannot be empty.")
             return
         for number, single_task in enumerate(task, start=1):
+            priority = single_task.get("priority", "medium")
             if search_word in single_task["title"].lower():
                 if single_task["done"]:
                     status = "[x]"
                 else:
                     status = "[ ]"
-                print(f"Task found: {number}. {status} {single_task['title']}")
+                print(f"Task found: {number}. {status} {single_task['title']} ({priority})")
                 found = True
         if not found:
             print("Task not found.")
@@ -110,7 +116,8 @@ def filter_tasks(task):
         return
     for number, single_task in filtered:
         status = "[x]" if single_task["done"] else "[ ]"
-        print(f"{number}. {status} {single_task['title']}")
+        priority = single_task.get("priority", "medium")
+        print(f"{number}. {status} {single_task['title']} ({priority})")
 while True:
     print("1. Task add karo")
     print("2. Tasks dekho")
