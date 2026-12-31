@@ -47,6 +47,63 @@
 
 import json
 
+def search_task(task):
+    found = False
+    if not task:
+        print("No tasks to search.")
+        return
+    else:
+        search_word = input("Kaun sa task search karna hai? Likho: ").strip().lower()
+        if search_word == "":
+            print("Search term cannot be empty.")
+            return
+        for index, single_task in enumerate(task):
+            if search_word in single_task["title"].lower():
+                if single_task["done"]:
+                    status = "[x]"
+                else:
+                    status = "[ ]"
+                print(f"Task found: {index + 1}. {status} {single_task['title']}")
+                found = True
+        if not found:
+            print("Task not found.")
+
+def edit_task(task):
+    if not task:
+        print("No tasks to edit.")
+        return
+
+    try:
+        edited_task = int(input("Kaun sa task edit karna hai? Number likho: "))
+        if edited_task >= 1 and edited_task <= len(task):
+            index = edited_task - 1
+            new_title = input(f"Task '{task[index]['title']}' ka naya title likho: ").strip()
+            if new_title == "":
+                print("Task title cannot be empty.")
+            else:
+                task[index]['title'] = new_title
+                print(f"Task updated to '{new_title}'.")
+        else:
+            print("Invalid task number, please enter a number between 1 and", len(task))
+    except ValueError:
+        print("Invalid input. Please enter a valid number.")
+
+def delete_task(task):
+    if not task:
+        print("No tasks to delete.")
+        return
+
+    try:
+        deleted_task = int(input("Kaun sa task delete karna hai? Number likho: "))
+        if deleted_task >= 1 and deleted_task <= len(task):
+            index = deleted_task - 1
+            removed_task = task.pop(index)
+            print(f"Task '{removed_task['title']}' deleted from the list.")
+        else:
+            print("Invalid task number, please enter a number between 1 and", len(task))
+    except ValueError:
+        print("Invalid input. Please enter a valid number.")
+
 def save_tasks(task):
     with open("tasks.json", "w") as file:
         json.dump(task, file,)
@@ -70,12 +127,12 @@ def add_task(task):
 
 def view_tasks(task):
     if task:
-        for i in range(len(task)):
-            if task[i]["done"]:
+        for number, single_task in enumerate(task, start=1):
+            if single_task["done"]:
                 status = "[x]"
             else:
                 status = "[ ]"
-            print(f"{i+1}. {status} {task[i]['title']}")
+            print(f"{number}. {status} {single_task['title']}")
     else:
         print("No tasks to display.")
 
@@ -104,7 +161,10 @@ while True:
     print("1. Task add karo")
     print("2. Tasks dekho")
     print("3. Task complete karo")
-    print("4. Exit")
+    print("4. Delete task")
+    print("5. Edit task")
+    print("6. Search task")
+    print("7. Exit")
 
     choice = input("Choice likho: ").strip()
 
@@ -120,6 +180,17 @@ while True:
         save_tasks(task)
 
     elif choice == "4":
+        delete_task(task)
+        save_tasks(task)
+
+    elif choice == "5":
+        edit_task(task)
+        save_tasks(task)
+
+    elif choice == "6":
+        search_task(task)
+
+    elif choice == "7":
         print("Bye")
         break
 
