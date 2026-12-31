@@ -1,8 +1,8 @@
 import json
 
-def save_tasks(task):
+def save_tasks(tasks):
     with open("tasks.json", "w") as file:
-        json.dump(task, file)
+        json.dump(tasks, file)
 
 def load_tasks():
     try:
@@ -11,25 +11,25 @@ def load_tasks():
     except FileNotFoundError:
         return []
 
-task = load_tasks()
+tasks = load_tasks()
 
-def get_task_index(task, prompt="Which task you want to select? Write the number: "):
-    if not task:
+def get_task_index(tasks, prompt="Which task you want to select? Write the number: "):
+    if not tasks:
         print("No tasks available.")
         return None
 
     try:
         task_number = int(input(prompt))
-        if task_number >= 1 and task_number <= len(task):
+        if task_number >= 1 and task_number <= len(tasks):
             return task_number - 1
         else:
-            print(f"Invalid task number, please enter a number between 1 and {len(task)}")
+            print(f"Invalid task number, please enter a number between 1 and {len(tasks)}")
             return None
     except ValueError:
         print("Invalid input. Please enter a valid number.")
         return None
 
-def add_task(task):
+def add_task(tasks):
     title = input("Task likho: ").strip()
     if title == "":
         print("Task cannot be empty.")
@@ -38,12 +38,12 @@ def add_task(task):
         if priority not in ["high", "medium", "low"]:
             print("Invalid priority. Please choose from high, medium, or low.")
             priority = "medium"  # Default priority if invalid input
-        task.append({"title": title, "done": False, "priority": priority})
+        tasks.append({"title": title, "done": False, "priority": priority})
         print(f"Task '{title}' added to the list.")
    
-def view_tasks(task):
-    if task:
-        for number, single_task in enumerate(task, start=1):
+def view_tasks(tasks):
+    if tasks:
+        for number, single_task in enumerate(tasks, start=1):
             if single_task["done"]:
                 status = "[x]"
             else:
@@ -53,34 +53,34 @@ def view_tasks(task):
     else:
         print("No tasks to display.")
 
-def complete_task(task, prompt="Which task you want to mark as complete? Write the number: "):
-    index = get_task_index(task, prompt)
+def complete_task(tasks, prompt="Which task you want to mark as complete? Write the number: "):
+    index = get_task_index(tasks, prompt)
     if index is not None:
-       if task[index]["done"]:
-            print(f"Task '{task[index]['title']}' is already marked as complete.")
+       if tasks[index]["done"]:
+            print(f"Task '{tasks[index]['title']}' is already marked as complete.")
        else:
-            task[index]["done"] = True
-            print(f"Task '{task[index]['title']}' marked as complete.")
+            tasks[index]["done"] = True
+            print(f"Task '{tasks[index]['title']}' marked as complete.")
 
-def delete_task(task, prompt="Which task you want to delete? Write the number: "):
-    index = get_task_index(task, prompt)
+def delete_task(tasks, prompt="Which task you want to delete? Write the number: "):
+    index = get_task_index(tasks, prompt)
     if index is not None:
-        removed_task = task.pop(index)
+        removed_task = tasks.pop(index)
         print(f"Task '{removed_task['title']}' deleted from the list.")
 
-def edit_task(task, prompt="Which task you want to edit? Write the number: "):
-    index = get_task_index(task, prompt)
+def edit_task(tasks, prompt="Which task you want to edit? Write the number: "):
+    index = get_task_index(tasks, prompt)
     if index is not None:
-        new_title = input(f"Task '{task[index]['title']}' ka naya title likho: ").strip()
+        new_title = input(f"Task '{tasks[index]['title']}' ka naya title likho: ").strip()
         if new_title == "":
             print("Task title cannot be empty.")
         else:
-            task[index]['title'] = new_title
+            tasks[index]['title'] = new_title
             print(f"Task updated to '{new_title}'.")
 
-def search_task(task):
+def search_task(tasks):
     found = False
-    if not task:
+    if not tasks:
         print("No tasks to search.")
         return
     else:
@@ -88,7 +88,7 @@ def search_task(task):
         if search_word == "":
             print("Search term cannot be empty.")
             return
-        for number, single_task in enumerate(task, start=1):
+        for number, single_task in enumerate(tasks, start=1):
             priority = single_task.get("priority", "medium")
             if search_word in single_task["title"].lower():
                 if single_task["done"]:
@@ -100,16 +100,16 @@ def search_task(task):
         if not found:
             print("Task not found.")
 
-def filter_tasks(task):
-    if not task:
+def filter_tasks(tasks):
+    if not tasks:
         print("No tasks to filter.")
         return
     filter_by = input("Filter by (done/undone): ").strip().lower()
     if filter_by not in ["done", "undone"]:
         print("Invalid filter option. Please choose 'done' or 'undone'.")
         return
-    done = [(number, single_task) for number, single_task in enumerate(task, start=1) if single_task["done"]]
-    undone = [(number, single_task) for number, single_task in enumerate(task, start=1) if not single_task["done"]]
+    done = [(number, single_task) for number, single_task in enumerate(tasks, start=1) if single_task["done"]]
+    undone = [(number, single_task) for number, single_task in enumerate(tasks, start=1) if not single_task["done"]]
     filtered = undone if filter_by == "undone" else done
     if not filtered:
         print(f"No {filter_by} tasks found.")
@@ -118,6 +118,17 @@ def filter_tasks(task):
         status = "[x]" if single_task["done"] else "[ ]"
         priority = single_task.get("priority", "medium")
         print(f"{number}. {status} {single_task['title']} ({priority})")
+
+def sort_task(tasks):
+    if not tasks:
+        print("No tasks to sort.")
+        return
+    sort_by= {"high": 1, "medium": 2, "low": 3}
+    tasks.sort(key=lambda task: sort_by.get(task.get("priority", "medium"), 2))
+    print("Tasks sorted by priority.")
+    print("Tasks sorted by priority:")
+    view_tasks(tasks)
+
 while True:
     print("1. Task add karo")
     print("2. Tasks dekho")
@@ -126,36 +137,41 @@ while True:
     print("5. Edit task")
     print("6. Search task")
     print("7. Filter tasks")
-    print("8. Exit")
+    print("8. Sort tasks by priority")
+    print("9. Exit")
 
     choice = input("Choice likho: ").strip()
 
     if choice == "1":
-        add_task(task)
-        save_tasks(task)
+        add_task(tasks)
+        save_tasks(tasks)
 
     elif choice == "2":
-        view_tasks(task)
+        view_tasks(tasks)
         
     elif choice == "3":
-        complete_task(task)
-        save_tasks(task)
+        complete_task(tasks)
+        save_tasks(tasks)
 
     elif choice == "4":
-        delete_task(task)
-        save_tasks(task)
+        delete_task(tasks)
+        save_tasks(tasks)
 
     elif choice == "5":
-        edit_task(task)
-        save_tasks(task)
+        edit_task(tasks)
+        save_tasks(tasks)
 
     elif choice == "6":
-        search_task(task)
+        search_task(tasks)
 
     elif choice == "7":
-        filter_tasks(task)
+        filter_tasks(tasks)
 
     elif choice == "8":
+        sort_task(tasks)
+        save_tasks(tasks)
+
+    elif choice == "9":
         print("Bye")
         break
 
