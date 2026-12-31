@@ -94,7 +94,23 @@ def search_task(task):
         if not found:
             print("Task not found.")
 
-
+def filter_tasks(task):
+    if not task:
+        print("No tasks to filter.")
+        return
+    filter_by = input("Filter by (done/undone): ").strip().lower()
+    if filter_by not in ["done", "undone"]:
+        print("Invalid filter option. Please choose 'done' or 'undone'.")
+        return
+    done = [(number, single_task) for number, single_task in enumerate(task, start=1) if single_task["done"]]
+    undone = [(number, single_task) for number, single_task in enumerate(task, start=1) if not single_task["done"]]
+    filtered = undone if filter_by == "undone" else done
+    if not filtered:
+        print(f"No {filter_by} tasks found.")
+        return
+    for number, single_task in filtered:
+        status = "[x]" if single_task["done"] else "[ ]"
+        print(f"{number}. {status} {single_task['title']}")
 while True:
     print("1. Task add karo")
     print("2. Tasks dekho")
@@ -102,7 +118,8 @@ while True:
     print("4. Delete task")
     print("5. Edit task")
     print("6. Search task")
-    print("7. Exit")
+    print("7. Filter tasks")
+    print("8. Exit")
 
     choice = input("Choice likho: ").strip()
 
@@ -129,6 +146,9 @@ while True:
         search_task(task)
 
     elif choice == "7":
+        filter_tasks(task)
+
+    elif choice == "8":
         print("Bye")
         break
 
