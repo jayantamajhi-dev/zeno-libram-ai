@@ -13,6 +13,22 @@ def load_tasks():
 
 task = load_tasks()
 
+def get_task_index(task, prompt="Which task you want to select? Write the number: "):
+    if not task:
+        print("No tasks available.")
+        return None
+
+    try:
+        task_number = int(input(prompt))
+        if task_number >= 1 and task_number <= len(task):
+            return task_number - 1
+        else:
+            print(f"Invalid task number, please enter a number between 1 and {len(task)}")
+            return None
+    except ValueError:
+        print("Invalid input. Please enter a valid number.")
+        return None
+
 def add_task(task):
     title = input("Task likho: ").strip()
     if title == "":
@@ -32,62 +48,30 @@ def view_tasks(task):
     else:
         print("No tasks to display.")
 
-def complete_task(task):
-    if not task:
-        print("No tasks to complete.")
-        return
+def complete_task(task, prompt="Which task you want to mark as complete? Write the number: "):
+    index = get_task_index(task, prompt)
+    if index is not None:
+       if task[index]["done"]:
+            print(f"Task '{task[index]['title']}' is already marked as complete.")
+       else:
+            task[index]["done"] = True
+            print(f"Task '{task[index]['title']}' marked as complete.")
 
-    try:
-        complete_task_number = int(input("Kaun sa task complete ho gaya? Number likho: "))
-        if complete_task_number >= 1 and complete_task_number <= len(task):
-            index = complete_task_number - 1
+def delete_task(task, prompt="Which task you want to delete? Write the number: "):
+    index = get_task_index(task, prompt)
+    if index is not None:
+        removed_task = task.pop(index)
+        print(f"Task '{removed_task['title']}' deleted from the list.")
 
-            if task[index]["done"]:
-                print(f"Task '{task[index]['title']}' already completed hai.")
-            else:
-                task[index]["done"] = True
-                print(f"Task '{task[index]['title']}' completed.")
+def edit_task(task, prompt="Which task you want to edit? Write the number: "):
+    index = get_task_index(task, prompt)
+    if index is not None:
+        new_title = input(f"Task '{task[index]['title']}' ka naya title likho: ").strip()
+        if new_title == "":
+            print("Task title cannot be empty.")
         else:
-            print("Invalid task number, please enter a number between 1 and", len(task))
-            
-    except ValueError:
-        print("Invalid input. Please enter a valid number.")
-
-def delete_task(task):
-    if not task:
-        print("No tasks to delete.")
-        return
-
-    try:
-        delete_task_number = int(input("Kaun sa task delete karna hai? Number likho: "))
-        if delete_task_number >= 1 and delete_task_number <= len(task):
-            index = delete_task_number - 1
-            removed_task = task.pop(index)
-            print(f"Task '{removed_task['title']}' deleted from the list.")
-        else:
-            print("Invalid task number, please enter a number between 1 and", len(task))
-    except ValueError:
-        print("Invalid input. Please enter a valid number.")
-
-def edit_task(task):
-    if not task:
-        print("No tasks to edit.")
-        return
-
-    try:
-        edit_task_number = int(input("Kaun sa task edit karna hai? Number likho: "))
-        if edit_task_number >= 1 and edit_task_number <= len(task):
-            index = edit_task_number - 1
-            new_title = input(f"Task '{task[index]['title']}' ka naya title likho: ").strip()
-            if new_title == "":
-                print("Task title cannot be empty.")
-            else:
-                task[index]['title'] = new_title
-                print(f"Task updated to '{new_title}'.")
-        else:
-            print("Invalid task number, please enter a number between 1 and", len(task))
-    except ValueError:
-        print("Invalid input. Please enter a valid number.")
+            task[index]['title'] = new_title
+            print(f"Task updated to '{new_title}'.")
 
 def search_task(task):
     found = False
