@@ -129,53 +129,56 @@ def sort_task(tasks):
     print("Tasks sorted by priority:")
     view_tasks(tasks)
 
-while True:
-    print("1. Task add karo")
-    print("2. Tasks dekho")
-    print("3. Task complete karo")
-    print("4. Delete task")
-    print("5. Edit task")
-    print("6. Search task")
-    print("7. Filter tasks")
-    print("8. Sort tasks by priority")
-    print("9. Exit")
+def main():
+    print("Welcome to Zeno Task Manager!")
+    while True:
+        print("1. Task add karo")
+        print("2. Tasks dekho")
+        print("3. Task complete karo")
+        print("4. Delete task")
+        print("5. Edit task")
+        print("6. Search task")
+        print("7. Filter tasks")
+        print("8. Sort tasks by priority")
+        print("9. Exit")
 
-    choice = input("Choice likho: ").strip()
+        choice = input("Enter your choice: ").strip()
 
-    if choice == "1":
-        add_task(tasks)
-        save_tasks(tasks)
+        if choice == "1":
+            add_task(tasks)
+            save_tasks(tasks)
 
-    elif choice == "2":
-        view_tasks(tasks)
+        elif choice == "2":
+            view_tasks(tasks)
         
-    elif choice == "3":
-        complete_task(tasks)
-        save_tasks(tasks)
+        elif choice == "3":
+            complete_task(tasks)
+            save_tasks(tasks)
+        elif choice == "4":
+            delete_task(tasks)
+            save_tasks(tasks)
 
-    elif choice == "4":
-        delete_task(tasks)
-        save_tasks(tasks)
+        elif choice == "5":
+            edit_task(tasks)
+            save_tasks(tasks)
 
-    elif choice == "5":
-        edit_task(tasks)
-        save_tasks(tasks)
+        elif choice == "6":
+            search_task(tasks)
 
-    elif choice == "6":
-        search_task(tasks)
+        elif choice == "7":
+            filter_tasks(tasks)
 
-    elif choice == "7":
-        filter_tasks(tasks)
+        elif choice == "8":
+            sort_task(tasks)
+            save_tasks(tasks)
 
-    elif choice == "8":
-        sort_task(tasks)
-        save_tasks(tasks)
+        elif choice == "9":
+            print("Bye")
+            break
 
-    elif choice == "9":
-        print("Bye")
-        break
-
-    else:
-        print("Invalid choice")
+        else:
+            print("Invalid choice")
 
 
+if __name__ == "__main__":
+    main()
