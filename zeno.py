@@ -10,6 +10,9 @@ def load_tasks():
             return json.load(file)
     except FileNotFoundError:
         return []
+    except json.JSONDecodeError:
+        print("Error: tasks.json is corrupted. Starting with an empty task list.")
+        return []
 
 tasks = load_tasks()
 
