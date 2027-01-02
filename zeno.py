@@ -120,20 +120,34 @@ def filter_tasks(tasks):
     if not tasks:
         print("No tasks to filter.")
         return
-    filter_by = input("Filter by (done/undone): ").strip().lower()
-    if filter_by not in ["done", "undone"]:
-        print("Invalid filter option. Please choose 'done' or 'undone'.")
+    filter_by = input("Filter by (done/undone/overdue): ").strip().lower()
+    if filter_by not in ["done", "undone", "overdue"]:
+        print("Invalid filter option. Please choose 'done', 'undone', or 'overdue'.")
         return
     done = [(number, single_task) for number, single_task in enumerate(tasks, start=1) if single_task["done"]]
     undone = [(number, single_task) for number, single_task in enumerate(tasks, start=1) if not single_task["done"]]
+    overdue = []
+    for number, single_task in enumerate(tasks, start=1):
+        due_date = single_task.get("due_date")
+        if due_date:
+            try:
+                due_date_obj = date.fromisoformat(due_date)
+                if due_date_obj < date.today() and not single_task["done"]:
+                    overdue.append((number, single_task))
+            except ValueError:
+                print(f"Invalid date format for task '{single_task['title']}'. Skipping overdue check.")
     filtered = undone if filter_by == "undone" else done
+    if filter_by == "overdue":
+        filtered = overdue
     if not filtered:
         print(f"No {filter_by} tasks found.")
         return
     for number, single_task in filtered:
         status = "[x]" if single_task["done"] else "[ ]"
         priority = single_task.get("priority", "medium")
-        print(f"{number}. {status} {single_task['title']} ({priority})")
+        due_date = single_task.get("due_date")
+        due_text = due_date if due_date else "No due date"
+        print(f"{number}. {status} {single_task['title']} ({priority}) - Due: {due_text}")
 
 def sort_task(tasks):
     if not tasks:
