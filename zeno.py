@@ -1,4 +1,5 @@
 import json
+from datetime import date
 
 def save_tasks(tasks):
     with open("tasks.json", "w") as file:
@@ -41,7 +42,17 @@ def add_task(tasks):
         if priority not in ["high", "medium", "low"]:
             print("Invalid priority. Please choose from high, medium, or low.")
             priority = "medium"  # Default priority if invalid input
-        tasks.append({"title": title, "done": False, "priority": priority})
+        due_date_input = input("Enter due date (YYYY-MM-DD) or leave blank for no due date: ").strip()
+        if due_date_input:
+            try:
+                date.fromisoformat(due_date_input)
+                due_date = due_date_input
+            except ValueError:
+                print("Invalid date format. Please use YYYY-MM-DD.")
+                return
+        else:
+            due_date = None
+        tasks.append({"title": title, "done": False, "priority": priority, "due_date": due_date})
         print(f"Task '{title}' added to the list.")
    
 def view_tasks(tasks):
@@ -52,7 +63,9 @@ def view_tasks(tasks):
             else:
                 status = "[ ]"
             priority = single_task.get("priority", "medium")  # Default to medium if not specified
-            print(f"{number}. {status} {single_task['title']} ({priority})")
+            due_date = single_task.get("due_date")
+            due_text = due_date if due_date else "No due date"       
+            print(f"{number}. {status} {single_task['title']} ({priority}) - Due: {due_text}")
     else:
         print("No tasks to display.")
 
