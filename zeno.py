@@ -161,15 +161,36 @@ def filter_tasks(tasks):
         due_text = due_date if due_date else "No due date"
         print(f"{number}. {status} {single_task['title']} ({priority}) - Due: {due_text}")
 
+def due_date_key(tasks):
+    def get_due_date(task):
+        due_date = task.get("due_date")
+        if due_date:
+            try:
+                return date.fromisoformat(due_date)
+            except ValueError:
+                print(f"Invalid date format for task '{task['title']}'. Treating as no due date.")
+                return date.max  # Treat invalid dates as far future
+        else:
+            return date.max  # Tasks without a due date are treated as far future
+
+    tasks.sort(key=get_due_date)
+    print("Tasks sorted by due date.")
+    view_tasks(tasks)
+
 def sort_task(tasks):
     if not tasks:
         print("No tasks to sort.")
         return
-    sort_by= {"high": 1, "medium": 2, "low": 3}
-    tasks.sort(key=lambda task: sort_by.get(task.get("priority", "medium"), 2))
-    print("Tasks sorted by priority.")
-    print("Tasks sorted by priority:")
-    view_tasks(tasks)
+    sort_choice = input("Sort by (priority/due date): ").strip().lower()
+    if sort_choice == "priority":
+        sort_by = {"high": 1, "medium": 2, "low": 3}
+        tasks.sort(key=lambda task: sort_by.get(task.get("priority", "medium"), 2))
+        print("Tasks sorted by priority:")
+        view_tasks(tasks)
+    elif sort_choice == "due date":
+        due_date_key(tasks)
+    else:
+        print("Invalid sort option. Please choose 'priority' or 'due date'.")
 
 def main():
     print("Welcome to Zeno Task Manager!")
@@ -181,7 +202,7 @@ def main():
         print("5. Edit task")
         print("6. Search task")
         print("7. Filter tasks")
-        print("8. Sort tasks by priority")
+        print("8. Sort tasks")
         print("9. Exit")
 
         choice = input("Enter your choice: ").strip()
