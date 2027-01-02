@@ -142,7 +142,7 @@ def filter_tasks(tasks):
         if due_date:
             try:
                 due_date_obj = date.fromisoformat(due_date)
-                if due_date_obj == date.today():
+                if due_date_obj == date.today() and not single_task["done"]:
                     today.append((number, single_task))
             except ValueError:
                 print(f"Invalid date format for task '{single_task['title']}'. Skipping today check.")
